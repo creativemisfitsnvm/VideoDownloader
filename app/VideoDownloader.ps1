@@ -771,6 +771,10 @@ while (-not $sync.Shutdown) {
         $argv = @('-f', 'bv*+ba/b', '--merge-output-format', 'mp4',
                   '--ffmpeg-location', $BinDir, '--js-runtimes', ('node:' + (Join-Path $BinDir 'node.exe')),
                   '--no-continue', '-N', '4', '-P', $dlDir,
+                  # Windows allows at most 255 characters per file name, and some sites (Facebook) use the
+                  # whole post caption as the title: cap it, and drop Facebook's "11K views - 121 reactions |" prefix
+                  '-o', '%(title).150B [%(id)s].%(ext)s',
+                  '--replace-in-metadata', 'title', '^\S+ views? \W \S+ reactions? \| ', '',
                   '--print-to-file', 'after_move:filepath', $list,
                   '--newline', '--color', 'never',
                   '--progress-template', 'download:[progress] %(progress._percent_str)s|%(progress._speed_str)s|%(progress._eta_str)s|%(info.vcodec)s|%(info.playlist_index)s|%(info.n_entries)s|%(info.title)s')
